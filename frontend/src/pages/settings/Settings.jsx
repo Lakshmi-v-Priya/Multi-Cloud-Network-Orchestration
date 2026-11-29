@@ -12,7 +12,9 @@ import {
   RotateCcw,
   CheckCircle2,
   AlertCircle,
+  Loader2,
 } from 'lucide-react'
+import { checkAwsConnection } from '../../services/awsConnectionService'
 
 const STORAGE_KEY = 'multicloud-platform-settings'
 
@@ -128,6 +130,13 @@ function Settings() {
 
   const [saveMessage, setSaveMessage] = useState(null)
 
+  // AWS connection state
+  const [awsConnection, setAwsConnection] = useState({
+    loading: false,
+    data: null,
+    error: null,
+  })
+
   useEffect(() => {
     if (!saveMessage) return
 
@@ -155,6 +164,36 @@ function Settings() {
       },
     }))
     setSaveMessage(null)
+  }
+
+  // Check real AWS connection through the backend API
+  const handleCheckAwsConnection = async () => {
+    setAwsConnection({
+      loading: true,
+      data: null,
+      error: null,
+    })
+
+    try {
+      const result = await checkAwsConnection()
+
+      setAwsConnection({
+        loading: false,
+        data: result,
+        error: null,
+      })
+    } catch (error) {
+      const detail = error.response?.data?.detail
+
+      setAwsConnection({
+        loading: false,
+        data: null,
+        error:
+          (typeof detail === 'string' ? detail : detail?.message) ||
+          error.message ||
+          'Unable to connect to AWS. Please check the backend.',
+      })
+    }
   }
 
   const saveSettings = () => {
@@ -363,6 +402,74 @@ function Settings() {
               />
             </div>
           ))}
+        </div>
+      </Section>
+
+      {/* AWS Connection */}
+      <Section
+        icon={Cloud}
+        title="AWS Account Connection"
+        description="Verify your real AWS account connection."
+      >
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="font-semibold text-slate-800">
+                Amazon Web Services
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Verify authentication using your configured AWS profile.
+              </p>
+
+              <div className="mt-3 space-y-1">
+                {!awsConnection.loading &&
+                  !awsConnection.data &&
+                  !awsConnection.error && (
+                    <p className="text-sm text-slate-500">
+                      Connection not checked yet.
+                    </p>
+                  )}
+
+                {awsConnection.loading && (
+                  <p className="flex items-center gap-2 text-sm font-medium text-blue-600">
+                    <Loader2 size={16} className="animate-spin" />
+                    Checking AWS connection...
+                  </p>
+                )}
+
+                {awsConnection.data?.success && (
+                  <div className="space-y-1 text-sm text-green-700">
+                    <p className="flex items-center gap-2 font-semibold">
+                      <CheckCircle2 size={16} />
+                      AWS Connected
+                    </p>
+                    <p>
+                      Account ID: {awsConnection.data.account_id}
+                    </p>
+                    <p className="break-all">
+                      Identity: {awsConnection.data.arn}
+                    </p>
+                  </div>
+                )}
+
+                {awsConnection.error && (
+                  <p className="flex items-center gap-2 text-sm font-medium text-red-600">
+                    <AlertCircle size={16} />
+                    {awsConnection.error}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCheckAwsConnection}
+              disabled={awsConnection.loading}
+              className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {awsConnection.loading ? 'Checking...' : 'Check Connection'}
+            </button>
+          </div>
         </div>
       </Section>
 
