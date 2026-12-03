@@ -95,6 +95,15 @@ def get_ec2_ondemand_price(
                 product.get("terms", {}).get("OnDemand", {})
             )
 
+            # Convert AWS memory metadata into a numeric GiB value.
+            memory_value = attributes.get("memory", "0 GiB")
+            memory_gb = float(
+                memory_value.replace(" GiB", "").strip()
+            )
+
+            # Extract the instance family.
+            instance_family = instance_type.rsplit(".", 1)[0]
+
             for term in ondemand_terms.values():
                 dimensions = term.get("priceDimensions", {})
 
@@ -118,10 +127,11 @@ def get_ec2_ondemand_price(
                         "success": True,
                         "provider": "AWS",
                         "instance_type": instance_type,
+                        "instance_family": instance_family,
                         "region": region,
                         "operating_system": operating_system,
                         "vcpu": int(attributes.get("vcpu", 0)),
-                        "memory_gb": attributes.get("memory"),
+                        "memory_gb": memory_gb,
                         "hourly_cost": float(hourly_price),
                         "monthly_cost": float(
                             hourly_price * HOURS_PER_MONTH
