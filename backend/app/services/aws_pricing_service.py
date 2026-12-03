@@ -168,3 +168,51 @@ def get_ec2_ondemand_price(
         raise AWSPricingError(
             f"Unexpected pricing error: {error}"
         ) from error
+
+
+def get_ec2_ondemand_prices(
+    instance_types: list,
+    regions: list,
+    operating_system: str = "Linux",
+    profile_name: str = "multicloud",
+):
+    """
+    Retrieve EC2 On-Demand prices for multiple instance types
+    across multiple AWS regions.
+
+    Uses the existing single-instance pricing function.
+    Does not create or modify AWS resources.
+    """
+
+    results = []
+    errors = []
+
+    for region in regions:
+        for instance_type in instance_types:
+
+            try:
+                price = get_ec2_ondemand_price(
+                    instance_type=instance_type,
+                    region=region,
+                    operating_system=operating_system,
+                    profile_name=profile_name,
+                )
+
+                results.append(price)
+
+            except AWSPricingError as error:
+                errors.append({
+                    "instance_type": instance_type,
+                    "region": region,
+                    "error": str(error),
+                })
+
+    return {
+        "success": len(results) > 0,
+        "total_requested": len(instance_types) * len(regions),
+        "total_successful": len(results),
+        "total_failed": len(errors),
+        "operating_system": operating_system,
+        "pricing_results": results,
+        "errors": errors,
+    }
