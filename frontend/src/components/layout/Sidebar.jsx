@@ -13,6 +13,7 @@ import {
   FileBarChart,
   Settings,
   ShieldCheck,
+  DollarSign,
   Workflow,
   X
 } from 'lucide-react'
@@ -26,6 +27,7 @@ const navigation = [
       { name: 'Saved Intents', path: '/intents', icon: ClipboardList },
       { name: 'Cloud Comparison', path: '/comparison', icon: Cloud },
       { name: 'Cost Analysis', path: '/cost-analysis', icon: Calculator },
+      { name: 'AWS Pricing', path: '/aws-pricing', icon: DollarSign },
       { name: 'Optimization', path: '/optimization', icon: BrainCircuit },
     ],
   },

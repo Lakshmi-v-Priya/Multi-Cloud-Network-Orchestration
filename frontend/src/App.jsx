@@ -15,6 +15,7 @@ import NetworkTopology from './pages/networking/NetworkTopology'
 import Monitoring from './pages/monitoring/Monitoring'
 import Reports from './pages/reports/Reports'
 import Settings from './pages/settings/Settings'
+import AwsPricing from './pages/aws-pricing/AwsPricing'
 
 const modulePages = []
 
@@ -36,6 +37,8 @@ function App() {
         <Route path="/comparison" element={<Comparison />} />
         <Route path="/cost-analysis" element={<CostAnalysis />} />
         <Route path="/optimization" element={<Optimization />} />
+
+        <Route path="/aws-pricing" element={<AwsPricing />} />
 
         {/* Orchestration */}
         <Route path="/orchestration" element={<Orchestration />} />
