@@ -3,10 +3,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.dependencies import get_current_user
 from app.models.intent import Intent
+from app.models.user import User
 from app.services.orchestration_service import (
     generate_orchestration_plan,
 )
+
 
 router = APIRouter(
     prefix="/orchestration",
@@ -19,22 +22,20 @@ def get_orchestration_plan(
     intent_id: int,
     provider: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    # 1. Retrieve the saved intent
     intent = (
         db.query(Intent)
         .filter(Intent.id == intent_id)
         .first()
     )
 
-    # 2. Check whether the intent exists
     if not intent:
         raise HTTPException(
             status_code=404,
             detail="Intent not found.",
         )
 
-    # 3. Generate the orchestration plan
     try:
         plan = generate_orchestration_plan(
             intent=intent,
