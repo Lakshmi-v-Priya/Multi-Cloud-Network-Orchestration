@@ -8,3 +8,5 @@ sqlalchemy
 psycopg[binary]
 google-genai
 boto3
+pwdlib[argon2]
+PyJWT

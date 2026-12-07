@@ -1,5 +1,6 @@
+
 from app.core.database import Base, engine
-from app.models.intent import Intent
+from app.models import Intent, User
 
 
 def create_tables():
