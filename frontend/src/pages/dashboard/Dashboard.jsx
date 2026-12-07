@@ -231,8 +231,8 @@ function Dashboard() {
   // --------------------------------------------------
 
   return (
-    <div className="mx-auto max-w-7xl space-y-7">
-
+    <div className="dashboard-dark mx-auto max-w-7xl space-y-7">
+      
       {/* PAGE HEADER */}
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -263,7 +263,7 @@ function Dashboard() {
           AWS EC2 MULTI-REGION INVENTORY
       -------------------------------------------------- */}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm glass-panel">
 
         {/* SECTION HEADER */}
 
@@ -446,7 +446,7 @@ function Dashboard() {
 
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-          <div className="rounded-lg bg-slate-50 p-4">
+          <div className="rounded-lg bg-slate-50 p-4 glass-soft">
             <p className="text-sm text-slate-500">
               Total Instances
             </p>
@@ -460,7 +460,7 @@ function Dashboard() {
             </p>
           </div>
 
-          <div className="rounded-lg bg-slate-50 p-4">
+          <div className="rounded-lg bg-slate-50 p-4 glass-soft">
             <p className="text-sm text-slate-500">
               Selected Regions
             </p>
@@ -470,7 +470,7 @@ function Dashboard() {
             </p>
           </div>
 
-          <div className="rounded-lg bg-slate-50 p-4">
+          <div className="rounded-lg bg-slate-50 p-4 glass-soft">
             <p className="text-sm text-slate-500">
               Data Source
             </p>
@@ -498,7 +498,7 @@ function Dashboard() {
                 {ec2Data.region_results.map((result) => (
                   <div
                     key={result.region}
-                    className="rounded-lg bg-slate-50 p-3"
+                    className="rounded-lg bg-slate-50 p-3 glass-card"
                   >
                     <div className="flex items-center justify-between gap-2">
 
@@ -740,7 +740,7 @@ function Dashboard() {
           CLOUD PROVIDERS
       -------------------------------------------------- */}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm glass-panel">
 
         <SectionHeader
           title="Cloud Provider Overview"
@@ -760,7 +760,7 @@ function Dashboard() {
           {providers.map((provider) => (
             <div
               key={provider.short}
-              className="rounded-xl border border-slate-100 bg-slate-50 p-5 transition hover:border-slate-300"
+              className="rounded-xl border border-slate-100 bg-slate-50 p-5 transition hover:border-slate-300 glass-card"
             >
 
               <div className="flex items-center justify-between">
@@ -798,7 +798,7 @@ function Dashboard() {
 
         {/* COST TRENDS */}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm glass-panel xl:col-span-2">
 
           <SectionHeader
             title="Cloud Cost Trends"
@@ -915,7 +915,7 @@ function Dashboard() {
 
         {/* PROVIDER DISTRIBUTION */}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm glass-panel">
 
           <SectionHeader
             title="Provider Distribution"
@@ -1005,7 +1005,7 @@ function Dashboard() {
 
         {/* RESOURCE UTILIZATION */}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm glass-panel">
 
           <SectionHeader
             title="Resource Utilization"
@@ -1045,7 +1045,7 @@ function Dashboard() {
 
           </div>
 
-          <div className="mt-7 rounded-lg bg-slate-50 p-4">
+          <div className="mt-7 rounded-lg bg-slate-50 p-4 glass-soft">
 
             <div className="flex items-center gap-3">
 
@@ -1071,7 +1071,7 @@ function Dashboard() {
 
         {/* NETWORK OVERVIEW */}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm glass-panel">
 
           <SectionHeader
             title="Network Overview"
@@ -1154,7 +1154,7 @@ function Dashboard() {
           RECENT ACTIVITY
       -------------------------------------------------- */}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm glass-panel">
 
         <SectionHeader
           title="Recent Orchestration Activity"

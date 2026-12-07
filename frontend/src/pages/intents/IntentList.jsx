@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { getSavedIntents } from "../../services/intentService";
 import { LoaderCircle, RefreshCw } from "lucide-react";
@@ -29,47 +30,71 @@ const IntentList = () => {
 
   return (
     <div className="space-y-6">
+
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Saved Intents</h1>
-          <p className="text-gray-400 mt-1">
+          <h1 className="text-2xl font-bold text-slate-900">
+            Saved Intents
+          </h1>
+
+          <p className="mt-1 text-sm text-slate-600">
             View and manage your previously submitted cloud requirements.
           </p>
         </div>
 
+        {/* Refresh Button */}
         <button
           onClick={fetchIntents}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-800 text-gray-200 hover:bg-gray-700 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-lg
+            bg-slate-800 px-4 py-2 text-sm font-semibold
+            text-white shadow-md transition-all
+            hover:bg-blue-700
+            disabled:cursor-not-allowed disabled:opacity-100
+            disabled:bg-slate-700"
         >
-          <RefreshCw size={16} />
-          Refresh
+          {loading ? (
+            <LoaderCircle size={16} className="animate-spin text-white" />
+          ) : (
+            <RefreshCw size={16} className="text-white" />
+          )}
+
+          <span className="text-white">
+            {loading ? "Refreshing..." : "Refresh"}
+          </span>
         </button>
       </div>
 
       {/* Loading State */}
       {loading && (
-        <div className="flex justify-center items-center py-20 text-gray-400">
-          <LoaderCircle className="animate-spin mr-2" size={20} />
+        <div className="flex items-center justify-center rounded-xl
+          border border-slate-200 bg-white/80 py-20 text-slate-600">
+          <LoaderCircle
+            className="mr-2 animate-spin text-blue-600"
+            size={20}
+          />
           Loading saved intents...
         </div>
       )}
 
       {/* Error State */}
       {!loading && error && (
-        <div className="p-4 rounded-lg border border-red-500/30 bg-red-500/10 text-red-400">
+        <div className="rounded-lg border border-red-200
+          bg-red-50 p-4 text-red-700">
           {error}
         </div>
       )}
 
       {/* Empty State */}
       {!loading && !error && intents.length === 0 && (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-10 text-center">
-          <h2 className="text-lg font-semibold text-white">
+        <div className="rounded-xl border border-slate-200
+          bg-white p-10 text-center shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">
             No intents saved yet
           </h2>
-          <p className="text-gray-400 mt-2">
+
+          <p className="mt-2 text-sm text-slate-600">
             Submit your first cloud requirement to see it here.
           </p>
         </div>
@@ -77,49 +102,68 @@ const IntentList = () => {
 
       {/* Intents Table */}
       {!loading && !error && intents.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-gray-800">
+        <div className="overflow-x-auto rounded-xl
+          border border-slate-300 bg-white shadow-sm">
+
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-900 text-gray-400">
+
+            <thead className="bg-slate-100">
               <tr>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Workload</th>
-                <th className="px-4 py-3">Region</th>
-                <th className="px-4 py-3">Users</th>
-                <th className="px-4 py-3">Budget</th>
-                <th className="px-4 py-3">Providers</th>
-                <th className="px-4 py-3">Created</th>
+                {[
+                  "ID",
+                  "Workload",
+                  "Region",
+                  "Users",
+                  "Budget",
+                  "Providers",
+                  "Created",
+                ].map((heading) => (
+                  <th
+                    key={heading}
+                    className="whitespace-nowrap px-4 py-3
+                      font-semibold text-slate-800"
+                  >
+                    {heading}
+                  </th>
+                ))}
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-800 bg-gray-950">
+            <tbody className="divide-y divide-slate-200 bg-white">
+
               {intents.map((intent) => (
-                <tr key={intent.id} className="hover:bg-gray-900/60">
-                  <td className="px-4 py-3 text-gray-400">
+                <tr
+                  key={intent.id}
+                  className="transition-colors hover:bg-blue-50"
+                >
+
+                  <td className="px-4 py-3 font-medium text-slate-700">
                     #{intent.id}
                   </td>
 
-                  <td className="px-4 py-3 text-white font-medium">
+                  <td className="px-4 py-3 font-semibold text-slate-900">
                     {intent.workload}
                   </td>
 
-                  <td className="px-4 py-3 text-gray-300">
+                  <td className="px-4 py-3 text-slate-700">
                     {intent.region}
                   </td>
 
-                  <td className="px-4 py-3 text-gray-300">
+                  <td className="px-4 py-3 text-slate-700">
                     {intent.users.toLocaleString()}
                   </td>
 
-                  <td className="px-4 py-3 text-gray-300">
+                  <td className="px-4 py-3 text-slate-700">
                     {intent.currency} {intent.budget.toLocaleString()}
                   </td>
 
                   <td className="px-4 py-3">
-                    <div className="flex gap-1 flex-wrap">
+                    <div className="flex flex-wrap gap-1">
                       {intent.providers.map((provider) => (
                         <span
                           key={provider}
-                          className="px-2 py-1 rounded-md text-xs bg-blue-500/10 text-blue-400"
+                          className="rounded-md bg-blue-100
+                            px-2 py-1 text-xs font-medium text-blue-800"
                         >
                           {provider}
                         </span>
@@ -127,11 +171,13 @@ const IntentList = () => {
                     </div>
                   </td>
 
-                  <td className="px-4 py-3 text-gray-400 whitespace-nowrap">
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                     {new Date(intent.created_at).toLocaleString()}
                   </td>
+
                 </tr>
               ))}
+
             </tbody>
           </table>
         </div>

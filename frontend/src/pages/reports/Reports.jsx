@@ -24,17 +24,17 @@ const currencyFormat = (amount, currency = "INR") => {
 
 const StatCard = ({ title, value, subtitle, color = "blue" }) => {
   const colors = {
-    blue: "border-blue-500/20 bg-blue-500/5",
-    green: "border-emerald-500/20 bg-emerald-500/5",
-    purple: "border-purple-500/20 bg-purple-500/5",
-    orange: "border-orange-500/20 bg-orange-500/5",
+    blue: "border-blue-200 bg-blue-50",
+    green: "border-emerald-200 bg-emerald-50",
+    purple: "border-violet-200 bg-violet-50",
+    orange: "border-amber-200 bg-amber-50",
   };
 
   return (
     <div className={`rounded-xl border ${colors[color]} p-5`}>
-      <p className="text-sm text-gray-400">{title}</p>
-      <h3 className="mt-2 text-2xl font-bold text-white">{value}</h3>
-      <p className="mt-1 text-xs text-gray-500">{subtitle}</p>
+      <p className="text-sm font-medium text-slate-600">{title}</p>
+      <h3 className="mt-2 text-2xl font-bold text-slate-900">{value}</h3>
+      <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
     </div>
   );
 };
@@ -222,12 +222,12 @@ function Reports() {
   );
 
   return (
-    <div className="min-h-screen space-y-6 bg-gray-950 p-6 text-white">
+    <div className="reports-page min-h-screen space-y-6 rounded-2xl bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-5 text-slate-800 sm:p-6">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-2xl font-bold">Reports & Analytics</h1>
-          <p className="mt-1 text-sm text-gray-400">
+          <h1 className="text-2xl font-bold text-slate-900">Reports & Analytics</h1>
+          <p className="mt-1 text-sm text-slate-600">
             Infrastructure insights, cost reports and optimization summaries
           </p>
         </div>
@@ -235,7 +235,7 @@ function Reports() {
         <button
           onClick={exportCSV}
           disabled={!selectedIntent || (!costData && !optimizationData)}
-          className="rounded-lg border border-gray-700 bg-gray-900 px-4 py-2.5 text-sm font-medium transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Export CSV
         </button>
@@ -278,9 +278,9 @@ function Reports() {
       </div>
 
       {/* Intent selection */}
-      <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-        <h2 className="text-lg font-semibold">Generate Infrastructure Report</h2>
-        <p className="mt-1 text-sm text-gray-400">
+      <div className="rounded-xl border border-indigo-100 bg-white/90 p-5 shadow-sm">
+        <h2 className="text-lg font-semibold text-slate-900">Generate Infrastructure Report</h2>
+        <p className="mt-1 text-sm text-slate-600">
           Select a saved intent to retrieve its cost and optimization results.
         </p>
 
@@ -294,7 +294,7 @@ function Reports() {
               setError("");
             }}
             disabled={loadingIntents}
-            className="flex-1 rounded-lg border border-gray-700 bg-gray-950 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+            className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           >
             <option value="">
               {loadingIntents
@@ -318,21 +318,21 @@ function Reports() {
         </div>
 
         {selectedIntent && (
-          <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-gray-950 p-4 text-sm md:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg border border-indigo-100 bg-indigo-50/70 p-4 text-sm md:grid-cols-4">
             <div>
-              <p className="text-gray-500">Workload</p>
+              <p className="text-slate-500">Workload</p>
               <p className="mt-1 font-medium">{selectedIntent.workload || "—"}</p>
             </div>
             <div>
-              <p className="text-gray-500">Region</p>
+              <p className="text-slate-500">Region</p>
               <p className="mt-1 font-medium">{selectedIntent.region || "—"}</p>
             </div>
             <div>
-              <p className="text-gray-500">Users</p>
+              <p className="text-slate-500">Users</p>
               <p className="mt-1 font-medium">{selectedIntent.users ?? "—"}</p>
             </div>
             <div>
-              <p className="text-gray-500">Budget</p>
+              <p className="text-slate-500">Budget</p>
               <p className="mt-1 font-medium">
                 {selectedIntent.budget != null
                   ? currencyFormat(selectedIntent.budget, selectedIntent.currency || currency)
@@ -343,7 +343,7 @@ function Reports() {
         )}
 
         {error && (
-          <div className="mt-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </div>
         )}
@@ -351,18 +351,18 @@ function Reports() {
 
       {/* Results */}
       {!costData && !optimizationData && !loadingReports && (
-        <div className="rounded-xl border border-dashed border-gray-800 bg-gray-900/50 p-12 text-center">
-          <h3 className="font-semibold text-gray-300">No report generated yet</h3>
-          <p className="mt-2 text-sm text-gray-500">
+        <div className="rounded-xl border border-dashed border-indigo-200 bg-white/80 p-12 text-center shadow-sm">
+          <h3 className="font-semibold text-slate-800">No report generated yet</h3>
+          <p className="mt-2 text-sm text-slate-600">
             Choose an intent above and click Generate Report to view analytics.
           </p>
         </div>
       )}
 
       {loadingReports && (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-12 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-gray-700 border-t-blue-500" />
-          <p className="mt-4 text-sm text-gray-400">
+        <div className="rounded-xl border border-indigo-100 bg-white/90 p-12 text-center shadow-sm">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
+          <p className="mt-4 text-sm text-slate-600">
             Fetching cost and optimization results...
           </p>
         </div>
@@ -370,40 +370,40 @@ function Reports() {
 
       {/* Cost analysis */}
       {estimates.length > 0 && !loadingReports && (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
+        <div className="rounded-xl border border-indigo-100 bg-white/90 p-5 shadow-sm">
           <div className="mb-5 flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Provider Cost Report</h2>
-              <p className="text-sm text-gray-400">
+              <h2 className="text-lg font-semibold text-slate-900">Provider Cost Report</h2>
+              <p className="text-sm font-medium text-slate-600">
                 Estimated monthly cost breakdown
               </p>
             </div>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs font-medium text-slate-500">
               Estimates · Not actual cloud billing
             </span>
           </div>
 
           <div className="mb-5 grid gap-4 md:grid-cols-3">
-            <div className="rounded-lg bg-gray-950 p-4">
-              <p className="text-xs text-gray-500">Lowest Cost Provider</p>
-              <p className="mt-2 font-semibold text-emerald-400">
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+              <p className="text-xs font-medium text-slate-500">Lowest Cost Provider</p>
+              <p className="mt-2 font-semibold text-emerald-700">
                 {cheapestProvider?.provider || "—"}
               </p>
-              <p className="mt-1 text-sm text-gray-300">
+              <p className="mt-1 text-sm text-slate-600">
                 {cheapestProvider
                   ? currencyFormat(cheapestProvider.total_monthly_cost, currency)
                   : "—"}
               </p>
             </div>
-            <div className="rounded-lg bg-gray-950 p-4">
-              <p className="text-xs text-gray-500">Average Provider Estimate</p>
-              <p className="mt-2 text-xl font-semibold">
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+              <p className="text-xs font-medium text-slate-500">Average Provider Estimate</p>
+              <p className="mt-2 text-xl font-semibold text-slate-900">
                 {currencyFormat(averageProviderCost, currency)}
               </p>
             </div>
-            <div className="rounded-lg bg-gray-950 p-4">
-              <p className="text-xs text-gray-500">Providers Compared</p>
-              <p className="mt-2 text-xl font-semibold">{estimates.length}</p>
+            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+              <p className="text-xs font-medium text-slate-500">Providers Compared</p>
+              <p className="mt-2 text-xl font-semibold text-slate-900">{estimates.length}</p>
             </div>
           </div>
 
@@ -415,28 +415,28 @@ function Reports() {
 
               return (
                 <div key={`${provider.provider}-${index}`}>
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-slate-800">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{provider.provider}</span>
+                      <span className="font-medium text-slate-800">{provider.provider}</span>
                       {isCheapest && (
-                        <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-400">
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                           Lowest estimate
                         </span>
                       )}
                     </div>
-                    <span className="text-sm font-semibold">
+                    <span className="text-sm font-semibold text-slate-800">
                       {currencyFormat(total, currency)}
                     </span>
                   </div>
 
-                  <div className="h-3 overflow-hidden rounded-full bg-gray-800">
+                  <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                     <div
                       className="h-full rounded-full bg-blue-500 transition-all"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
 
-                  <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-gray-500">
+                  <div className="mt-2 grid grid-cols-1 gap-2 text-xs text-slate-600 sm:grid-cols-3">
                     <span>Compute: {currencyFormat(provider.compute_cost, currency)}</span>
                     <span>Storage: {currencyFormat(provider.storage_cost, currency)}</span>
                     <span>Network: {currencyFormat(provider.network_cost, currency)}</span>
@@ -450,28 +450,28 @@ function Reports() {
 
       {/* Optimization analysis */}
       {candidates.length > 0 && !loadingReports && (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
+        <div className="rounded-xl border border-indigo-100 bg-white/90 p-5 shadow-sm">
           <div className="mb-5">
-            <h2 className="text-lg font-semibold">Optimization Report</h2>
-            <p className="text-sm text-gray-400">
+            <h2 className="text-lg font-semibold text-slate-900">Optimization Report</h2>
+            <p className="text-sm font-medium text-slate-600">
               Provider ranking and recommendation scores
             </p>
           </div>
 
           {recommendedCandidate && (
-            <div className="mb-5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-              <p className="text-xs text-emerald-400">Recommended Provider</p>
+            <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <p className="text-xs font-semibold text-emerald-700">Recommended Provider</p>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-xl font-bold">
+                  <h3 className="text-xl font-bold text-slate-900">
                     {recommendedCandidate.provider}
                   </h3>
-                  <p className="mt-1 text-sm text-gray-400">
+                  <p className="mt-1 text-sm text-slate-600">
                     Optimization Score: {recommendedCandidate.optimization_score ?? "N/A"}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs text-gray-500">Estimated monthly cost</p>
+                <div className="text-right text-slate-800">
+                  <p className="text-xs font-medium text-slate-500">Estimated monthly cost</p>
                   <p className="mt-1 text-lg font-semibold">
                     {currencyFormat(recommendedCandidate.estimated_monthly_cost, currency)}
                   </p>
@@ -481,8 +481,8 @@ function Reports() {
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
-              <thead className="border-b border-gray-800 text-xs text-gray-500">
+            <table className="w-full min-w-[700px] text-left text-sm text-slate-700">
+              <thead className="border-b border-indigo-100 bg-indigo-50 text-xs font-semibold text-slate-600">
                 <tr>
                   <th className="px-3 py-3">Rank</th>
                   <th className="px-3 py-3">Provider</th>
@@ -502,13 +502,13 @@ function Reports() {
                   .map((candidate, index) => (
                     <tr
                       key={`${candidate.provider}-${index}`}
-                      className="border-b border-gray-800/70"
+                      className="border-b border-slate-100 even:bg-slate-50/70"
                     >
                       <td className="px-3 py-3">{candidate.cost_rank ?? index + 1}</td>
                       <td className="px-3 py-3 font-medium">
                         {candidate.provider}
                         {candidate.recommendation === "Recommended" && (
-                          <span className="ml-2 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-400">
+                          <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                             Recommended
                           </span>
                         )}
@@ -526,11 +526,11 @@ function Reports() {
                       </td>
                       <td className="px-3 py-3">
                         {candidate.within_budget === true ? (
-                          <span className="text-emerald-400">Within budget</span>
+                          <span className="font-medium text-emerald-700">Within budget</span>
                         ) : candidate.within_budget === false ? (
-                          <span className="text-red-400">Over budget</span>
+                          <span className="font-medium text-red-700">Over budget</span>
                         ) : (
-                          <span className="text-gray-500">Unknown</span>
+                          <span className="text-slate-500">Unknown</span>
                         )}
                       </td>
                     </tr>
@@ -543,9 +543,9 @@ function Reports() {
 
       {/* Data transparency */}
       {(costData || optimizationData) && !loadingReports && (
-        <div className="rounded-lg border border-gray-800 bg-gray-900/50 p-4">
-          <h3 className="text-sm font-semibold text-gray-300">Report Notes</h3>
-          <ul className="mt-2 space-y-1 text-xs text-gray-500">
+        <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 p-4">
+          <h3 className="text-sm font-semibold text-slate-800">Report Notes</h3>
+          <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600">
             <li>• Cost values are estimates returned by the backend, not actual cloud billing.</li>
             <li>• Optimization scores and recommendations are based on the project's optimization logic.</li>
             <li>• Results represent the selected intent only.</li>

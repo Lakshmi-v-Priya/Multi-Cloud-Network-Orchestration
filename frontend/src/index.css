@@ -1,12 +1,17 @@
 
 @import "tailwindcss";
 
+/* =========================================
+   1. GLOBAL RESET
+========================================= */
+
 * {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
+  background: #F3F5FF;
 }
 
 body {
@@ -14,4 +19,1002 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-family: Inter, system-ui, sans-serif;
+  background: #F3F5FF;
+  color: #111827;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* =========================================
+   2. THEME VARIABLES
+========================================= */
+
+:root {
+  --mc-bg: #F3F5FF;
+  --mc-surface: #FFFFFF;
+  --mc-surface-soft: #F8FAFF;
+
+  --mc-dark: #0B1023;
+  --mc-dark-card: #101937;
+
+  --mc-blue: #3B82F6;
+  --mc-purple: #8B5CF6;
+  --mc-cyan: #38BDF8;
+  --mc-pink: #EC4899;
+
+  --mc-text: #111827;
+  --mc-muted: #64748B;
+  --mc-border: #E5EAF5;
+}
+
+/* =========================================
+   3. APPLICATION SHELL
+========================================= */
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--mc-bg);
+  color: var(--mc-text);
+}
+
+/* =========================================
+   4. SIDEBAR - GLOBAL FIX
+   Sidebar is the first direct child
+   rendered inside .app-shell in AppLayout
+========================================= */
+
+.app-shell > :first-child {
+  background: #0B1023 !important;
+  color: #FFFFFF !important;
+}
+
+/* All sidebar descendants */
+
+.app-shell > :first-child * {
+  color: #CBD5E1;
+}
+
+/* Sidebar brand */
+
+.app-shell > :first-child h1,
+.app-shell > :first-child h2,
+.app-shell > :first-child h3,
+.app-shell > :first-child strong,
+.app-shell > :first-child .font-bold,
+.app-shell > :first-child .font-semibold {
+  color: #FFFFFF !important;
+}
+
+/* Sidebar navigation links */
+
+.app-shell > :first-child a,
+.app-shell > :first-child button {
+  color: #CBD5E1 !important;
+  transition: all 0.25s ease;
+}
+
+/* Sidebar navigation hover */
+
+.app-shell > :first-child a:hover,
+.app-shell > :first-child button:hover {
+  color: #FFFFFF !important;
+}
+
+/* Sidebar section headings */
+
+.app-shell > :first-child .text-xs,
+.app-shell > :first-child .text-sm {
+  color: #94A3B8 !important;
+}
+
+/* Sidebar icons */
+
+.app-shell > :first-child svg {
+  color: #A5B4FC;
+}
+
+/* Sidebar active navigation */
+
+.app-shell > :first-child a[aria-current="page"],
+.app-shell > :first-child button[aria-current="page"],
+.app-shell > :first-child a.active,
+.app-shell > :first-child button.active {
+  color: #FFFFFF !important;
+}
+
+/* Active item icons */
+
+.app-shell > :first-child a[aria-current="page"] svg,
+.app-shell > :first-child a.active svg {
+  color: #FFFFFF !important;
+}
+
+/* Sidebar separators */
+
+.app-shell > :first-child hr {
+  border-color: rgba(148, 163, 184, 0.15);
+}
+
+/* Sidebar scrollbar */
+
+.sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #A78BFA transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: #A78BFA;
+  border-radius: 10px;
+}
+
+/* =========================================
+   5. MAIN WORKSPACE
+========================================= */
+
+.app-main {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100vh - 5rem);
+  overflow: hidden;
+
+  background: linear-gradient(
+    125deg,
+    #EEF4FF,
+    #F3EEFF,
+    #FFF0F7,
+    #EAF9FF,
+    #F5F0FF
+  );
+
+  background-size: 350% 350%;
+  animation: pastelBackground 22s ease infinite;
+
+  color: #111827;
+}
+
+/* =========================================
+   6. FLOATING AURORA EFFECT
+========================================= */
+
+.app-main::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle at 15% 25%,
+      rgba(147, 197, 253, 0.38),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(196, 181, 253, 0.35),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 65% 80%,
+      rgba(249, 168, 212, 0.25),
+      transparent 30%
+    );
+
+  filter: blur(55px);
+
+  animation: floatingAurora 18s ease-in-out infinite alternate;
+}
+
+.app-main::after {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 35% 55%,
+      rgba(125, 211, 252, 0.19),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 85% 75%,
+      rgba(216, 180, 254, 0.22),
+      transparent 35%
+    );
+
+  filter: blur(70px);
+
+  animation: floatingAuroraReverse 25s ease-in-out infinite alternate;
+}
+
+/* Content above background */
+
+.app-main > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================
+   7. BACKGROUND ANIMATIONS
+========================================= */
+
+@keyframes pastelBackground {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes floatingAurora {
+  0% {
+    transform: translate(-3%, -2%) scale(1);
+    opacity: 0.75;
+  }
+
+  50% {
+    transform: translate(3%, 2%) scale(1.08);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(-1%, 4%) scale(1.03);
+    opacity: 0.8;
+  }
+}
+
+@keyframes floatingAuroraReverse {
+  0% {
+    transform: translate(3%, 2%) scale(1.04);
+    opacity: 0.65;
+  }
+
+  100% {
+    transform: translate(-4%, -3%) scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+/* =========================================
+   8. LIGHT GLASS PANELS
+========================================= */
+
+.glass-panel {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 8px 30px rgba(99, 102, 241, 0.07),
+    0 2px 8px rgba(30, 41, 59, 0.04);
+
+  transition: all 0.3s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+
+  box-shadow:
+    0 12px 35px rgba(99, 102, 241, 0.12);
+}
+
+/* =========================================
+   9. LIGHT GLASS CARDS
+========================================= */
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid #E9EAF8;
+  border-radius: 14px;
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.06);
+
+  transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-3px);
+  border-color: #C4B5FD;
+
+  box-shadow:
+    0 12px 28px rgba(99, 102, 241, 0.12);
+}
+
+.glass-soft {
+  background: rgba(248, 250, 255, 0.92);
+  border: 1px solid #E8ECF7;
+  border-radius: 12px;
+}
+
+/* =========================================
+   10. DARK CARDS
+========================================= */
+
+.dark-card {
+  background: #101937 !important;
+  color: #FFFFFF !important;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 15px;
+
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.14);
+}
+
+.dark-card,
+.dark-card * {
+  color: #FFFFFF !important;
+}
+
+.dark-card svg {
+  color: inherit;
+}
+
+.dark-card:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+/* =========================================
+   11. LIGHT CARD BACKGROUNDS
+========================================= */
+
+.app-main [class~="bg-white"],
+.app-main [class~="bg-white/75"],
+.app-main [class~="bg-white/80"],
+.app-main [class~="bg-white/90"] {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+}
+
+.app-main [class~="bg-slate-50"],
+.app-main [class~="bg-gray-50"] {
+  background-color: #F8FAFF !important;
+}
+
+.app-main [class~="bg-slate-100"],
+.app-main [class~="bg-gray-100"] {
+  background-color: #EEF2FF !important;
+}
+
+/* =========================================
+   12. LIGHT WORKSPACE TEXT
+   Base styles only. Surface-specific text is
+   handled by the component/surface rules below.
+========================================= */
+
+.app-main {
+  color: #1E293B;
+}
+
+.app-main h1,
+.app-main h2,
+.app-main h3,
+.app-main h4,
+.app-main h5,
+.app-main h6 {
+  color: #172033;
+}
+
+.app-main p {
+  color: #475569;
+}
+
+/* =========================================
+   13. DARK SURFACE TEXT
+========================================= */
+
+/* Explicit dark card */
+
+.app-main .dark-card,
+.app-main .dark-card * {
+  color: #FFFFFF !important;
+}
+
+/* Recognizable dark Tailwind surfaces */
+
+.app-main :is(
+  [class~="bg-slate-900"],
+  [class~="bg-gray-900"],
+  [class~="bg-indigo-950"]
+) {
+  color: #FFFFFF !important;
+}
+
+.app-main :is(
+  [class~="bg-slate-900"],
+  [class~="bg-gray-900"],
+  [class~="bg-indigo-950"]
+) :is(
+  h1, h2, h3, h4, h5, h6,
+  p, span, label, strong, small, a, th, td
+) {
+  color: #FFFFFF !important;
+}
+
+/* =========================================
+   14. STATUS COLOURS
+========================================= */
+
+.app-main [class*="text-green-"],
+.app-main [class*="text-emerald-"] {
+  color: #059669 !important;
+}
+
+.app-main [class*="text-blue-"] {
+  color: #2563EB !important;
+}
+
+.app-main [class*="text-purple-"],
+.app-main [class*="text-violet-"] {
+  color: #7C3AED !important;
+}
+
+.app-main [class*="text-cyan-"] {
+  color: #0891B2 !important;
+}
+
+.app-main [class*="text-orange-"],
+.app-main [class*="text-amber-"] {
+  color: #D97706 !important;
+}
+
+.app-main [class*="text-red-"] {
+  color: #DC2626 !important;
+}
+
+.app-main [class*="text-pink-"] {
+  color: #DB2777 !important;
+}
+
+/* =========================================
+   15. BORDERS
+========================================= */
+
+.app-main [class~="border-slate-100"],
+.app-main [class~="border-slate-200"],
+.app-main [class~="border-slate-300"],
+.app-main [class~="border-gray-100"],
+.app-main [class~="border-gray-200"] {
+  border-color: #E5EAF5 !important;
+}
+
+/* =========================================
+   16. FORM ELEMENTS
+========================================= */
+
+.app-main input:not([type="checkbox"]):not([type="radio"]),
+.app-main textarea,
+.app-main select {
+  background: #FFFFFF;
+  color: #111827 !important;
+  border: 1px solid #DCE3F2;
+  border-radius: 9px;
+  transition: all 0.2s ease;
+}
+
+.app-main input::placeholder,
+.app-main textarea::placeholder {
+  color: #64748B !important;
+}
+
+.app-main input:focus,
+.app-main textarea:focus,
+.app-main select:focus {
+  border-color: #818CF8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.12);
+}
+
+.app-main input[type="checkbox"] {
+  accent-color: #7C3AED;
+}
+
+/* =========================================
+   17. BUTTONS
+========================================= */
+
+.app-main button {
+  transition: all 0.25s ease;
+}
+
+.app-main button:focus-visible,
+.app-main a:focus-visible,
+.app-main input:focus-visible {
+  outline: 2px solid #818CF8;
+  outline-offset: 3px;
+}
+
+.gradient-primary {
+  background: linear-gradient(
+    110deg,
+    #3B82F6,
+    #8B5CF6,
+    #C084FC
+  );
+}
+
+.gradient-primary,
+.gradient-primary * {
+  color: #FFFFFF !important;
+}
+
+.gradient-primary:hover {
+  box-shadow: 0 8px 22px rgba(124, 58, 237, 0.25);
+}
+
+/* =========================================
+   18. GRADIENT TEXT
+========================================= */
+
+.gradient-text {
+  background: linear-gradient(
+    90deg,
+    #2563EB,
+    #8B5CF6,
+    #C084FC
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* =========================================
+   19. HOVER EFFECTS
+========================================= */
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.12);
+}
+
+/* =========================================
+   20. TABLE STYLING
+========================================= */
+
+.app-main table {
+  color: #334155;
+}
+
+.app-main table thead {
+  background: #F1F5FF;
+}
+
+.app-main table thead th {
+  color: #172554 !important;
+  font-weight: 600;
+}
+
+.app-main table tbody {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.app-main table tbody td {
+  color: #374151 !important;
+}
+
+.app-main table tbody tr {
+  border-color: #E5EAF5;
+  transition: background 0.2s ease;
+}
+
+.app-main table tbody tr:hover {
+  background: #F5F3FF;
+}
+
+/* =========================================
+   21. CHART TOOLTIP
+========================================= */
+
+.app-main .recharts-default-tooltip {
+  background: #FFFFFF !important;
+  border: 1px solid #E5EAF5 !important;
+  border-radius: 10px;
+  color: #172554 !important;
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.12);
+}
+
+.app-main .recharts-tooltip-item,
+.app-main .recharts-tooltip-label {
+  color: #334155 !important;
+}
+
+/* =========================================
+   22. DROPDOWNS AND MODALS
+========================================= */
+
+.app-main [role="listbox"],
+.app-main [role="menu"],
+.app-main [role="dialog"] {
+  background: #FFFFFF;
+  color: #172554;
+  border-color: #E5EAF5;
+  box-shadow: 0 12px 30px rgba(30, 41, 59, 0.10);
+}
+
+/* =========================================
+   23. FLOAT ANIMATION
+========================================= */
+
+.float-animation {
+  animation: softFloat 6s ease-in-out infinite;
+}
+
+@keyframes softFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* =========================================
+   24. PULSE GLOW
+========================================= */
+
+.pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(139, 92, 246, 0.12);
+  }
+
+  50% {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.24);
+  }
+}
+
+/* =========================================
+   25. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+  .app-main {
+    padding: 16px;
+  }
+
+  .glass-panel,
+  .glass-card,
+  .dark-card {
+    border-radius: 12px;
+  }
+}
+
+/* =========================================
+   26. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .glass-card:hover,
+  .card-hover:hover,
+  .dark-card:hover {
+    transform: none;
+  }
+}
+
+/* =========================================
+   27. CONSISTENT SURFACE CONTRAST
+========================================= */
+
+/* ----- Sidebar: dark navy surface ----- */
+
+.app-shell > :first-child {
+  background-color: #0B1023 !important;
+  color: #CBD5E1;
+}
+
+.app-shell > :first-child h1,
+.app-shell > :first-child h2,
+.app-shell > :first-child h3,
+.app-shell > :first-child strong {
+  color: #FFFFFF !important;
+}
+
+.app-shell > :first-child a,
+.app-shell > :first-child button {
+  color: #CBD5E1 !important;
+}
+
+.app-shell > :first-child a:hover,
+.app-shell > :first-child button:hover {
+  color: #FFFFFF !important;
+}
+
+.app-shell > :first-child .text-xs,
+.app-shell > :first-child .text-sm {
+  color: #AAB8CC !important;
+}
+
+.app-shell > :first-child svg {
+  color: #A5B4FC;
+}
+
+.app-shell > :first-child a[aria-current="page"],
+.app-shell > :first-child button[aria-current="page"],
+.app-shell > :first-child a.active,
+.app-shell > :first-child button.active {
+  color: #FFFFFF !important;
+}
+
+.app-shell > :first-child a[aria-current="page"] svg,
+.app-shell > :first-child a.active svg {
+  color: #FFFFFF !important;
+}
+
+/* ----- Light workspace: readable default text ----- */
+
+.app-main {
+  color: #1E293B;
+}
+
+.app-main h1,
+.app-main h2,
+.app-main h3,
+.app-main h4,
+.app-main h5,
+.app-main h6 {
+  color: #172033;
+}
+
+/* ----- Dark cards: explicit light text ----- */
+
+.app-main .dark-card {
+  background-color: #101937 !important;
+  color: #FFFFFF !important;
+}
+
+.app-main .dark-card,
+.app-main .dark-card * {
+  color: #FFFFFF !important;
+}
+
+.app-main .dark-card svg {
+  color: inherit;
+}
+
+/* Dashboard statistic cards use their own semantic text classes. */
+.app-main .stat-card {
+  background-color: #101937 !important;
+  color: #FFFFFF !important;
+}
+
+.app-main .stat-card .stat-card__title {
+  color: #CBD5E1 !important;
+  -webkit-text-fill-color: #CBD5E1 !important;
+}
+
+.app-main .stat-card .stat-card__value {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+
+.app-main .stat-card .stat-card__description {
+  color: #94A3B8 !important;
+  -webkit-text-fill-color: #94A3B8 !important;
+}
+
+/* Keep the four statistic icon accent colours. */
+.app-main .stat-card .bg-blue-500\/15 { color: #60A5FA !important; }
+.app-main .stat-card .bg-emerald-500\/15 { color: #34D399 !important; }
+.app-main .stat-card .bg-violet-500\/15 { color: #A78BFA !important; }
+.app-main .stat-card .bg-amber-500\/15 { color: #FBBF24 !important; }
+
+/* ----- Light tables ----- */
+
+.app-main table {
+  color: #334155;
+}
+
+.app-main table thead,
+.app-main table thead tr {
+  background-color: #E8EEFC !important;
+}
+
+.app-main table thead th {
+  color: #172554 !important;
+  background-color: #E8EEFC !important;
+  font-weight: 700;
+  opacity: 1;
+}
+
+.app-main table tbody {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+.app-main table tbody td {
+  color: #334155 !important;
+}
+
+.app-main table tbody tr {
+  border-color: #E5EAF5;
+  transition: background 0.2s ease;
+}
+
+.app-main table tbody tr:hover {
+  background-color: #F1F5FF !important;
+}
+
+/* ----- Forms and inputs ----- */
+
+.app-main input:not([type="checkbox"]):not([type="radio"]),
+.app-main textarea,
+.app-main select {
+  background-color: #FFFFFF;
+  color: #1E293B !important;
+  border: 1px solid #DCE3F2;
+  border-radius: 9px;
+}
+
+.app-main input::placeholder,
+.app-main textarea::placeholder {
+  color: #64748B !important;
+  opacity: 1;
+}
+
+.app-main option {
+  color: #1E293B;
+  background-color: #FFFFFF;
+}
+
+/* ----- Menus, dropdowns and dialogs ----- */
+
+.app-main [role="listbox"],
+.app-main [role="menu"],
+.app-main [role="dialog"] {
+  background-color: #FFFFFF;
+  color: #172554;
+  border-color: #E5EAF5;
+  box-shadow: 0 12px 30px rgba(30, 41, 59, 0.10);
+}
+
+/* ----- Buttons: preserve their Tailwind colour choices.
+   Do not force every disabled button to white text. ----- */
+
+.app-main button {
+  transition: all 0.25s ease;
+}
+
+.app-main button:focus-visible,
+.app-main a:focus-visible,
+.app-main input:focus-visible {
+  outline: 2px solid #818CF8;
+  outline-offset: 3px;
+}
+
+/* Explicitly dark/coloured action buttons use white text. */
+.app-main button[class*="bg-slate-800"],
+.app-main button[class*="bg-slate-900"],
+.app-main button[class*="bg-gray-800"],
+.app-main button[class*="bg-gray-900"],
+.app-main button[class*="bg-blue-600"],
+.app-main button[class*="bg-blue-700"],
+.app-main button[class*="bg-indigo-"],
+.app-main button[class*="bg-violet-"],
+.app-main button[class*="bg-purple-"],
+.app-main button.gradient-primary {
+  color: #FFFFFF;
+}
+
+.app-main button[class*="bg-slate-800"] svg,
+.app-main button[class*="bg-slate-900"] svg,
+.app-main button[class*="bg-gray-800"] svg,
+.app-main button[class*="bg-gray-900"] svg,
+.app-main button[class*="bg-blue-600"] svg,
+.app-main button[class*="bg-blue-700"] svg,
+.app-main button.gradient-primary svg {
+  color: currentColor;
+}
+
+/* Light buttons retain dark text, including when disabled. */
+.app-main button[class*="bg-white"],
+.app-main button[class*="bg-slate-50"],
+.app-main button[class*="bg-slate-100"],
+.app-main button[class*="bg-gray-50"],
+.app-main button[class*="bg-gray-100"] {
+  color: #334155;
+}
+
+/* Disabled buttons should not become washed out. Text colour is
+   inherited from the button's chosen light/dark surface. */
+.app-main button:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+/* ----- Status colours ----- */
+
+.app-main [class*="text-green-"],
+.app-main [class*="text-emerald-"] { color: #047857 !important; }
+
+.app-main [class*="text-blue-"] { color: #1D4ED8 !important; }
+
+.app-main [class*="text-purple-"],
+.app-main [class*="text-violet-"] { color: #6D28D9 !important; }
+
+.app-main [class*="text-cyan-"] { color: #0E7490 !important; }
+
+.app-main [class*="text-orange-"],
+.app-main [class*="text-amber-"] { color: #B45309 !important; }
+
+.app-main [class*="text-red-"] { color: #B91C1C !important; }
+
+.app-main [class*="text-pink-"] { color: #BE185D !important; }
+
+/* Restore white text for status/labels inside explicit dark surfaces
+   after the status utility rules above. */
+.app-main .dark-card [class*="text-"],
+.app-main .stat-card [class*="text-"] {
+  color: inherit;
+}
+
+/* ----- Borders ----- */
+
+.app-main [class~="border-slate-100"],
+.app-main [class~="border-slate-200"],
+.app-main [class~="border-slate-300"],
+.app-main [class~="border-gray-100"],
+.app-main [class~="border-gray-200"] {
+  border-color: #E5EAF5;
+}
+
+/* ----- Chart tooltip ----- */
+
+.app-main .recharts-default-tooltip {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E5EAF5 !important;
+  border-radius: 10px;
+  color: #172554 !important;
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.12);
+}
+
+.app-main .recharts-tooltip-item,
+.app-main .recharts-tooltip-label {
+  color: #334155 !important;
+}
+
+/* ----- Sidebar separators ----- */
+
+.app-shell > :first-child hr {
+  border-color: rgba(148, 163, 184, 0.22);
 }

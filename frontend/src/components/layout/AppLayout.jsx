@@ -7,7 +7,7 @@ function AppLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB]">
+    <div className="app-shell min-h-screen">
 
       <Sidebar
         isOpen={isSidebarOpen}
@@ -20,8 +20,10 @@ function AppLayout({ children }) {
           onMenuClick={() => setIsSidebarOpen(true)}
         />
 
-        <main className="min-h-[calc(100vh-5rem)] p-5 sm:p-8">
+        <main className="app-main min-h-[calc(100vh-5rem)] p-5 text-slate-800 sm:p-8">
+
           {children}
+
         </main>
 
       </div>
