@@ -14,6 +14,8 @@ from app.api.network_topology import router as network_topology_router
 from app.api.aws_connection import router as aws_connection_router
 from app.api.ec2_discovery import router as ec2_discovery_router
 from app.api.aws_pricing import router as aws_pricing_router
+from app.api.auth import router as auth_router
+from app.api.users import router as users_router
 
 class Settings(BaseSettings):
     APP_NAME: str = "MultiCloud Orchestrator"
@@ -53,6 +55,8 @@ app.include_router(network_topology_router, prefix="/api/v1")
 app.include_router(aws_connection_router, prefix="/api/v1")
 app.include_router(ec2_discovery_router, prefix="/api/v1")
 app.include_router(aws_pricing_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
 
 # Allow the React frontend to communicate with FastAPI.
 
