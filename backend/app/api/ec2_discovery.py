@@ -1,11 +1,15 @@
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.core.dependencies import get_current_user
+from app.models.user import User
 
 from app.services.ec2_discovery_service import (
     discover_ec2_instances,
     get_available_aws_regions,
     discover_ec2_instances_multi_region,
 )
+
 
 router = APIRouter(
     prefix="/ec2",
@@ -14,8 +18,11 @@ router = APIRouter(
 
 
 @router.get("/regions")
-def get_aws_regions():
+def get_aws_regions(
+    current_user: User = Depends(get_current_user),
+):
     """Retrieve available AWS regions."""
+
     result = get_available_aws_regions()
 
     if not result["success"]:
@@ -32,21 +39,22 @@ def get_multi_region_ec2_instances(
     regions: list[str] = Query(
         ...,
         description="AWS regions to query. Repeat the parameter for multiple regions."
-    )
+    ),
+    current_user: User = Depends(get_current_user),
 ):
     """Discover EC2 instances across selected AWS regions."""
 
-    # Remove duplicates while preserving order
+    # Remove duplicates while preserving order.
     selected_regions = list(dict.fromkeys(regions))
 
-    # Limit the number of regions in one request
+    # Limit the number of regions in one request.
     if len(selected_regions) > 20:
         raise HTTPException(
             status_code=400,
             detail="You can query a maximum of 10 regions per request."
         )
 
-    # Validate region names against AWS regions
+    # Validate region names against AWS regions.
     available_result = get_available_aws_regions()
 
     if not available_result["success"]:
@@ -77,7 +85,7 @@ def get_multi_region_ec2_instances(
 
     result = discover_ec2_instances_multi_region(selected_regions)
 
-    # If all regional requests failed, return a service error
+    # If all regional requests failed, return a service error.
     if not result["successful_regions"]:
         raise HTTPException(
             status_code=503,
@@ -92,9 +100,10 @@ def get_ec2_instances(
     region: str = Query(
         "us-east-1",
         description="AWS region to query"
-    )
+    ),
+    current_user: User = Depends(get_current_user),
 ):
-    """Discover EC2 instances in a single region (existing endpoint)."""
+    """Discover EC2 instances in a single region."""
 
     result = discover_ec2_instances(region)
 

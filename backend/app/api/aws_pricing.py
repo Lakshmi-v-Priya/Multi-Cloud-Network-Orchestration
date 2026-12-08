@@ -1,10 +1,14 @@
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.core.dependencies import get_current_user
+from app.models.user import User
 
 from app.services.aws_pricing_service import (
     get_ec2_ondemand_prices,
     AWSPricingError,
 )
+
 from app.services.ec2_discovery_service import (
     get_available_aws_regions,
 )
@@ -30,6 +34,7 @@ def get_aws_ec2_pricing(
         "Linux",
         description="Operating system: Linux or Windows.",
     ),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Retrieve AWS EC2 On-Demand pricing across multiple
@@ -134,7 +139,7 @@ def get_aws_ec2_pricing(
         raise HTTPException(
             status_code=503,
             detail=str(error),
-        )
+        ) from error
 
     # Return a service error if every pricing request failed.
     if not result["success"]:
