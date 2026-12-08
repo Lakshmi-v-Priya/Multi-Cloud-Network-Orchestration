@@ -1,6 +1,9 @@
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core.config import settings
+
 from app.api.intent import router as intent_router
 from app.api.comparison import router as comparison_router
 from app.api.cost_analysis import router as cost_analysis_router
@@ -17,20 +20,6 @@ from app.api.aws_pricing import router as aws_pricing_router
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
 
-class Settings(BaseSettings):
-    APP_NAME: str = "MultiCloud Orchestrator"
-    APP_VERSION: str = "1.0.0"
-    DEBUG: bool = True
-    FRONTEND_URL: str = "http://localhost:5173"
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        extra="ignore"
-    )
-
-
-settings = Settings()
-
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -39,33 +28,37 @@ app = FastAPI(
         "LLM-Driven Cost-Aware Intent-Based "
         "Multi-Cloud Network Orchestration API"
     ),
-    debug=settings.DEBUG
+    debug=settings.DEBUG,
 )
 
-app.include_router(intent_router, prefix="/api/v1")
-app.include_router(comparison_router, prefix="/api/v1")
-app.include_router(cost_analysis_router, prefix="/api/v1")
-app.include_router(optimization_router, prefix="/api/v1")
-app.include_router(orchestration_router, prefix="/api/v1")
-app.include_router(validation_router, prefix="/api/v1")
-app.include_router(deployment_router, prefix="/api/v1")
-app.include_router(terraform_validation_router, prefix="/api/v1")
-app.include_router(ai_intent_router, prefix="/api/v1")
-app.include_router(network_topology_router, prefix="/api/v1")
-app.include_router(aws_connection_router, prefix="/api/v1")
-app.include_router(ec2_discovery_router, prefix="/api/v1")
-app.include_router(aws_pricing_router, prefix="/api/v1")
-app.include_router(auth_router, prefix="/api/v1")
-app.include_router(users_router, prefix="/api/v1")
 
-# Allow the React frontend to communicate with FastAPI.
+# API routes
+API_PREFIX = "/api/v1"
 
+app.include_router(intent_router, prefix=API_PREFIX)
+app.include_router(comparison_router, prefix=API_PREFIX)
+app.include_router(cost_analysis_router, prefix=API_PREFIX)
+app.include_router(optimization_router, prefix=API_PREFIX)
+app.include_router(orchestration_router, prefix=API_PREFIX)
+app.include_router(validation_router, prefix=API_PREFIX)
+app.include_router(deployment_router, prefix=API_PREFIX)
+app.include_router(terraform_validation_router, prefix=API_PREFIX)
+app.include_router(ai_intent_router, prefix=API_PREFIX)
+app.include_router(network_topology_router, prefix=API_PREFIX)
+app.include_router(aws_connection_router, prefix=API_PREFIX)
+app.include_router(ec2_discovery_router, prefix=API_PREFIX)
+app.include_router(aws_pricing_router, prefix=API_PREFIX)
+app.include_router(auth_router, prefix=API_PREFIX)
+app.include_router(users_router, prefix=API_PREFIX)
+
+
+# Frontend communication
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.FRONTEND_URL],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -74,7 +67,7 @@ async def root():
     return {
         "message": "MultiCloud Orchestrator API is running",
         "version": settings.APP_VERSION,
-        "status": "success"
+        "status": "success",
     }
 
 
@@ -83,5 +76,5 @@ async def health_check():
     return {
         "status": "healthy",
         "application": settings.APP_NAME,
-        "version": settings.APP_VERSION
+        "version": settings.APP_VERSION,
     }
