@@ -22,6 +22,7 @@ import Monitoring from './pages/monitoring/Monitoring'
 import Reports from './pages/reports/Reports'
 import Settings from './pages/settings/Settings'
 import AwsPricing from './pages/aws-pricing/AwsPricing'
+import Register from './pages/auth/Register'
 
 const ADMIN_DEVELOPER = [
   ROLES.ADMIN,
@@ -58,7 +59,7 @@ function App() {
     <Routes>
       {/* Public login page */}
       <Route path="/login" element={<Login />} />
-
+      <Route path="/register" element={<Register />} />
       {/* All dashboard routes require authentication */}
       <Route element={<ProtectedRoute />}>
         <Route

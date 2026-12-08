@@ -1,7 +1,5 @@
 
 from datetime import datetime, timezone
-import re
-import secrets
 
 from fastapi import (
     APIRouter,
@@ -11,9 +9,6 @@ from fastapi import (
     Response,
     status,
 )
-from google.auth.exceptions import GoogleAuthError
-from google.auth.transport import requests as google_requests
-from google.oauth2 import id_token as google_id_token
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -29,12 +24,11 @@ from app.core.security import (
     hash_refresh_token,
     verify_password,
 )
-from app.models.google_identity import GoogleIdentity
 from app.models.refresh_session import RefreshSession
 from app.models.user import User
 from app.schemas.user import (
-    GoogleLoginRequest,
     LoginRequest,
+    RegisterRequest,
     MessageResponse,
     TokenResponse,
     UserResponse,
@@ -102,43 +96,102 @@ def create_refresh_session(
 
 
 # ---------------------------------------------------------
-# GOOGLE USERNAME GENERATION
+# PUBLIC USER REGISTRATION
 # ---------------------------------------------------------
 
-def create_google_username(
-    db: Session,
-    email: str,
-) -> str:
-    """Generate a unique username from a verified Google email."""
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def register(
+    credentials: RegisterRequest,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    username = credentials.username.strip()
+    email = credentials.email.strip().lower()
 
-    local_part = email.split("@", 1)[0].lower()
+    # Check whether the username or email already exists.
+    existing_user = (
+        db.query(User)
+        .filter(
+            or_(
+                func.lower(User.username) == username.lower(),
+                func.lower(User.email) == email,
+            )
+        )
+        .first()
+    )
 
-    base = re.sub(
-        r"[^a-z0-9_.-]",
-        "_",
-        local_part,
-    ).strip("._-")
+    if existing_user:
+        if existing_user.username.lower() == username.lower():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This username is already registered.",
+            )
 
-    if len(base) < 3:
-        base = "google_user"
-
-    base = base[:40]
-
-    while True:
-        username = f"{base}_{secrets.token_hex(4)}"
-
-        existing = (
-            db.query(User)
-            .filter(User.username == username)
-            .first()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This email address is already registered.",
         )
 
-        if existing is None:
-            return username
+    # Public registrations always receive the Viewer role.
+    # Users cannot select their own role.
+    user = User(
+        username=username,
+        email=email,
+        hashed_password=hash_password(credentials.password),
+        role="viewer",
+        is_active=True,
+    )
+
+    try:
+        db.add(user)
+
+        # Save the user temporarily to obtain the database ID.
+        db.flush()
+
+        # Generate access and refresh tokens.
+        access_token = create_access_token(str(user.id))
+
+        refresh_token = create_refresh_session(
+            db,
+            user.id,
+        )
+
+        # Commit the user and refresh session together.
+        db.commit()
+        db.refresh(user)
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Username or email is already registered.",
+        )
+
+    except Exception:
+        db.rollback()
+        raise
+
+    # Set the refresh token as an HttpOnly cookie.
+    set_refresh_cookie(
+        response,
+        refresh_token,
+    )
+
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        user=user,
+    )
 
 
 # ---------------------------------------------------------
-# NORMAL USERNAME / PASSWORD LOGIN
+# USERNAME / EMAIL AND PASSWORD LOGIN
 # ---------------------------------------------------------
 
 @router.post(
@@ -152,11 +205,12 @@ def login(
 ):
     identifier = credentials.identifier.strip()
 
+    # Find the account using username or email.
     user = (
         db.query(User)
         .filter(
             or_(
-                User.username == identifier,
+                func.lower(User.username) == identifier.lower(),
                 func.lower(User.email) == identifier.lower(),
             )
         )
@@ -172,6 +226,7 @@ def login(
     if user is None:
         raise invalid_credentials
 
+    # Verify the Argon2 password hash.
     if not verify_password(
         credentials.password,
         user.hashed_password,
@@ -181,8 +236,10 @@ def login(
     if not user.is_active:
         raise invalid_credentials
 
+    # Generate application access token.
     access_token = create_access_token(str(user.id))
 
+    # Create refresh session.
     refresh_token = create_refresh_session(
         db,
         user.id,
@@ -190,204 +247,7 @@ def login(
 
     db.commit()
 
-    set_refresh_cookie(
-        response,
-        refresh_token,
-    )
-
-    return TokenResponse(
-        access_token=access_token,
-        token_type="bearer",
-        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        user=user,
-    )
-
-
-# ---------------------------------------------------------
-# GOOGLE LOGIN / AUTOMATIC REGISTRATION
-# ---------------------------------------------------------
-
-@router.post(
-    "/google",
-    response_model=TokenResponse,
-)
-def google_login(
-    credentials: GoogleLoginRequest,
-    response: Response,
-    db: Session = Depends(get_db),
-):
-    if not settings.GOOGLE_CLIENT_ID:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google authentication is not configured.",
-        )
-
-    # Verify Google's signed ID token.
-    try:
-        google_data = google_id_token.verify_oauth2_token(
-            credentials.credential,
-            google_requests.Request(),
-            settings.GOOGLE_CLIENT_ID,
-        )
-
-    except (ValueError, GoogleAuthError):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid Google authentication credential.",
-        )
-
-    # Extract verified Google identity information.
-    google_user_id = google_data.get("sub")
-
-    email = (
-        google_data.get("email", "")
-        .strip()
-        .lower()
-    )
-
-    email_verified = google_data.get("email_verified")
-
-    if (
-        not google_user_id
-        or not email
-        or email_verified is not True
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Google account must have a verified email address.",
-        )
-
-    # -----------------------------------------------------
-    # CHECK WHETHER GOOGLE ACCOUNT IS ALREADY LINKED
-    # -----------------------------------------------------
-
-    identity = (
-        db.query(GoogleIdentity)
-        .filter(
-            GoogleIdentity.provider == "google",
-            GoogleIdentity.provider_user_id == google_user_id,
-        )
-        .first()
-    )
-
-    if identity is not None:
-
-        user = (
-            db.query(User)
-            .filter(User.id == identity.user_id)
-            .first()
-        )
-
-        if user is None or not user.is_active:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="This account is inactive or unavailable.",
-            )
-
-    else:
-
-        # -------------------------------------------------
-        # CHECK FOR AN EXISTING ACCOUNT WITH SAME EMAIL
-        # -------------------------------------------------
-
-        user = (
-            db.query(User)
-            .filter(
-                func.lower(User.email) == email
-            )
-            .first()
-        )
-
-        if user is not None:
-
-            if not user.is_active:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="This account is inactive.",
-                )
-
-            # Preserve the existing user's role and account.
-
-        else:
-
-            # ---------------------------------------------
-            # REGISTER A NEW GOOGLE USER AS VIEWER
-            # ---------------------------------------------
-
-            random_password = secrets.token_urlsafe(48)
-
-            user = User(
-                username=create_google_username(db, email),
-                email=email,
-                hashed_password=hash_password(random_password),
-                role="viewer",
-                is_active=True,
-            )
-
-            db.add(user)
-            db.flush()
-
-        # -------------------------------------------------
-        # LINK GOOGLE ACCOUNT TO APPLICATION USER
-        # -------------------------------------------------
-
-        identity = GoogleIdentity(
-            user_id=user.id,
-            provider="google",
-            provider_user_id=google_user_id,
-        )
-
-        db.add(identity)
-
-        try:
-            db.flush()
-
-        except IntegrityError:
-            db.rollback()
-
-            # A concurrent request may have linked this
-            # Google identity first. Check the database again.
-
-            identity = (
-                db.query(GoogleIdentity)
-                .filter(
-                    GoogleIdentity.provider == "google",
-                    GoogleIdentity.provider_user_id == google_user_id,
-                )
-                .first()
-            )
-
-            if identity is None:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail="Unable to link Google account. Please retry.",
-                )
-
-            user = (
-                db.query(User)
-                .filter(User.id == identity.user_id)
-                .first()
-            )
-
-            if user is None or not user.is_active:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="This account is inactive or unavailable.",
-                )
-
-    # -----------------------------------------------------
-    # ISSUE APPLICATION AUTHENTICATION TOKENS
-    # -----------------------------------------------------
-
-    access_token = create_access_token(str(user.id))
-
-    refresh_token = create_refresh_session(
-        db,
-        user.id,
-    )
-
-    db.commit()
-
+    # Set HttpOnly refresh cookie.
     set_refresh_cookie(
         response,
         refresh_token,
@@ -462,20 +322,23 @@ def refresh_access_token(
         clear_refresh_cookie(response)
         raise unauthorized
 
-    # Rotate the old refresh session.
+    # Revoke the previous refresh session.
     session.revoked_at = now
 
+    # Generate a new refresh token.
     new_refresh_token = create_refresh_session(
         db,
         user.id,
     )
 
+    # Generate a new access token.
     new_access_token = create_access_token(
         str(user.id)
     )
 
     db.commit()
 
+    # Replace the old refresh cookie.
     set_refresh_cookie(
         response,
         new_refresh_token,
@@ -521,7 +384,6 @@ def logout(
     )
 
     if token:
-
         token_hash = hash_refresh_token(token)
 
         session = (
@@ -533,7 +395,6 @@ def logout(
         )
 
         if session is not None and session.revoked_at is None:
-
             session.revoked_at = datetime.now(timezone.utc)
 
             db.commit()

@@ -1,22 +1,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-
 import authService from '../services/authService'
-import {
-  clearAccessToken,
-  setAccessToken,
-} from '../services/authToken'
-
+import { clearAccessToken, setAccessToken } from '../services/authToken'
 import AuthContext from './authContext'
 
 function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
-
-  // Prevent duplicate initialization requests during React StrictMode.
   const initializationRef = useRef(null)
 
-  // Normal username/email and password login.
   const login = useCallback(async (identifier, password) => {
     const data = await authService.login(identifier, password)
 
@@ -26,9 +18,8 @@ function AuthProvider({ children }) {
     return data
   }, [])
 
-  // Google authentication.
-  const googleLogin = useCallback(async (credential) => {
-    const data = await authService.googleLogin(credential)
+  const register = useCallback(async (username, email, password) => {
+    const data = await authService.register(username, email, password)
 
     setAccessToken(data.access_token)
     setUser(data.user)
@@ -36,7 +27,6 @@ function AuthProvider({ children }) {
     return data
   }, [])
 
-  // Logout.
   const logout = useCallback(async () => {
     try {
       await authService.logout()
@@ -46,7 +36,6 @@ function AuthProvider({ children }) {
     }
   }, [])
 
-  // Restore the session using the HttpOnly refresh cookie.
   useEffect(() => {
     if (!initializationRef.current) {
       initializationRef.current = (async () => {
@@ -70,7 +59,7 @@ function AuthProvider({ children }) {
     isLoading,
     isAuthenticated: Boolean(user),
     login,
-    googleLogin,
+    register,
     logout,
     role: user?.role || null,
   }

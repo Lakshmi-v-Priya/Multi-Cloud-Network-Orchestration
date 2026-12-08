@@ -7,15 +7,15 @@ const authService = {
       identifier,
       password,
     })
-
     return response.data
   },
 
-  async googleLogin(credential) {
-    const response = await api.post('/auth/google', {
-      credential,
+  async register(username, email, password) {
+    const response = await api.post('/auth/register', {
+      username,
+      email,
+      password,
     })
-
     return response.data
   },
 
