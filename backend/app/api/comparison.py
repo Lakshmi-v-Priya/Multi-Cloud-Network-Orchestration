@@ -22,18 +22,38 @@ def get_cloud_comparison(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    intent = db.query(Intent).filter(Intent.id == intent_id).first()
+    intent = (
+        db.query(Intent)
+        .filter(Intent.id == intent_id)
+        .first()
+    )
 
     if not intent:
         raise HTTPException(
             status_code=404,
-            detail=f"Intent with ID {intent_id} not found",
+            detail="Intent not found",
         )
 
-    comparison_results = compare_cloud_resources(intent)
+    try:
+        comparison_results = compare_cloud_resources(intent)
 
-    return ComparisonResponse(
-        intent_id=intent.id,
-        workload=intent.workload,
-        comparison_results=comparison_results,
-    )
+        if not comparison_results:
+            raise HTTPException(
+                status_code=503,
+                detail="No cloud comparison results could be generated.",
+            )
+
+        return ComparisonResponse(
+            intent_id=intent.id,
+            workload=intent.workload,
+            comparison_results=comparison_results,
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to generate cloud comparison.",
+        ) from error
