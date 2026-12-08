@@ -3,7 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.dependencies import require_roles
 from app.models.intent import Intent
+from app.models.user import User
 
 from app.schemas.network_topology import (
     NetworkTopologyRequest,
@@ -25,13 +27,20 @@ router = APIRouter(
 )
 
 
-@router.post("/generate", response_model=NetworkTopologyResponse)
+@router.post(
+    "/generate",
+    response_model=NetworkTopologyResponse,
+)
 def generate_network_topology(
     data: NetworkTopologyRequest,
     db: Session = Depends(get_db),
+    current_user: User = Depends(
+        require_roles("admin", "developer")
+    ),
 ):
     """
     Generate a simulated network topology for a saved intent.
+    Only Admin and Developer roles can generate topology designs.
     """
 
     # 1. Retrieve the saved intent from PostgreSQL.
