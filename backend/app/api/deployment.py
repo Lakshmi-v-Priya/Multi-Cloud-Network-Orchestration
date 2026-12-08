@@ -1,10 +1,11 @@
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.dependencies import get_current_user
 from app.models.intent import Intent
+from app.models.user import User
 
 from app.services.deployment_service import (
     prepare_deployment_configuration,
@@ -22,15 +23,6 @@ router = APIRouter(
 
 
 # --------------------------------------------------
-# Project Root and Terraform File Path
-# --------------------------------------------------
-
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-TERRAFORM_FILE = PROJECT_ROOT / "main.tf"
-
-
-# --------------------------------------------------
 # 1. Prepare Deployment Configuration
 # --------------------------------------------------
 
@@ -39,12 +31,21 @@ def prepare_deployment(
     intent_id: int,
     provider: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
+    """
+    Prepare a deployment configuration for preview.
 
-    # Retrieve intent
-    intent = db.query(Intent).filter(
-        Intent.id == intent_id
-    ).first()
+    All authenticated roles can access this endpoint.
+    No cloud resources are created or modified.
+    """
+
+    # Retrieve saved intent.
+    intent = (
+        db.query(Intent)
+        .filter(Intent.id == intent_id)
+        .first()
+    )
 
     if not intent:
         raise HTTPException(
@@ -74,7 +75,7 @@ def prepare_deployment(
 
 
 # --------------------------------------------------
-# 2. Generate and Save Terraform Configuration
+# 2. Generate Terraform Configuration Preview
 # --------------------------------------------------
 
 @router.get("/{intent_id}/terraform")
@@ -82,12 +83,24 @@ def generate_terraform(
     intent_id: int,
     provider: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
+    """
+    Generate Terraform configuration for preview.
 
-    # Retrieve intent
-    intent = db.query(Intent).filter(
-        Intent.id == intent_id
-    ).first()
+    The generated code is returned in the API response.
+    It is never written to main.tf or another project file.
+
+    This endpoint does not execute Terraform commands
+    or provision actual cloud resources.
+    """
+
+    # Retrieve saved intent.
+    intent = (
+        db.query(Intent)
+        .filter(Intent.id == intent_id)
+        .first()
+    )
 
     if not intent:
         raise HTTPException(
@@ -96,8 +109,7 @@ def generate_terraform(
         )
 
     try:
-
-        # Step 1: Prepare deployment configuration
+        # Step 1: Prepare deployment configuration.
         deployment_configuration = (
             prepare_deployment_configuration(
                 intent=intent,
@@ -105,37 +117,36 @@ def generate_terraform(
             )
         )
 
-        # Step 2: Generate Terraform code
+        # Step 2: Generate Terraform code in memory.
         terraform_configuration = (
             generate_terraform_configuration(
                 deployment_configuration
             )
         )
 
-        # Step 3: Extract generated Terraform code
+        # Step 3: Extract generated Terraform code.
         terraform_code = terraform_configuration.get(
             "terraform_code"
         )
 
-        if not terraform_code:
+        if not terraform_code or not terraform_code.strip():
             raise ValueError(
                 "Generated Terraform code is empty."
             )
 
-        # Step 4: Save Terraform code to main.tf
-        TERRAFORM_FILE.write_text(
-            terraform_code,
-            encoding="utf-8",
+        # Step 4: Return the generated code as a preview.
+        # No local files are created or overwritten.
+        terraform_configuration["preview_only"] = True
+        terraform_configuration["file_saved"] = False
+        terraform_configuration["saved_to"] = None
+
+        terraform_configuration["disclaimer"] = (
+            "Terraform configuration generated for review only. "
+            "No local project files were modified. "
+            "No Terraform apply or destroy operation was executed. "
+            "No cloud resources have been created or modified."
         )
 
-        # Step 5: Add file-saving information to response
-        terraform_configuration["saved_to"] = str(
-            TERRAFORM_FILE
-        )
-
-        terraform_configuration["file_saved"] = True
-
-        # Step 6: Return generated configuration
         return terraform_configuration
 
     except ValueError as error:
@@ -147,5 +158,5 @@ def generate_terraform(
     except Exception as error:
         raise HTTPException(
             status_code=500,
-            detail="Failed to generate or save Terraform configuration.",
+            detail="Failed to generate Terraform configuration preview.",
         ) from error
