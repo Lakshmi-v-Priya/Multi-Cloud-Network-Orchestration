@@ -23,6 +23,8 @@ import Reports from './pages/reports/Reports'
 import Settings from './pages/settings/Settings'
 import AwsPricing from './pages/aws-pricing/AwsPricing'
 import Register from './pages/auth/Register'
+import DigitalTwin from "./pages/digital-twin/DigitalTwin";
+
 
 const ADMIN_DEVELOPER = [
   ROLES.ADMIN,
@@ -83,6 +85,7 @@ function App() {
 
           {/* Development and administration pages */}
           <Route element={<RoleRoute allowedRoles={ADMIN_DEVELOPER} />}>
+       
             <Route path="/intents" element={<IntentList />} />
             <Route path="/intents/new" element={<IntentForm />} />
 
@@ -94,6 +97,7 @@ function App() {
             <Route path="/networking" element={<NetworkTopology />} />
             <Route path="/orchestration" element={<Orchestration />} />
             <Route path="/deployments" element={<Deployment />} />
+            <Route path="/digital-twin" element={<DigitalTwin />} />
           </Route>
 
           {/* Admin-only pages */}

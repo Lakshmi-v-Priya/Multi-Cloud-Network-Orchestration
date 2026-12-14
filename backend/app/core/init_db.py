@@ -1,6 +1,15 @@
 
 from app.core.database import Base, engine
-from app.models import Intent, User
+
+# Import all models so SQLAlchemy registers their tables.
+from app.models import (
+    Intent,
+    User,
+    RefreshSession,
+    GoogleIdentity,
+    DigitalTwin,
+    SimulationRun,
+)
 
 
 def create_tables():

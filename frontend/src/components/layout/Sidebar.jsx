@@ -18,6 +18,7 @@ import {
   Workflow,
   X,
   Sparkles,
+  Boxes,
 } from 'lucide-react'
 
 const navigation = [
@@ -40,6 +41,7 @@ const navigation = [
       { name: 'Orchestration', path: '/orchestration', icon: Workflow },
       { name: 'Deployments', path: '/deployments', icon: Server },
       { name: 'Monitoring', path: '/monitoring', icon: Activity },
+      { name: "Cloud Digital Twin", path: "/digital-twin", icon: Boxes },
     ],
   },
   {

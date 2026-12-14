@@ -19,7 +19,7 @@ from app.api.ec2_discovery import router as ec2_discovery_router
 from app.api.aws_pricing import router as aws_pricing_router
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
-
+from app.api.digital_twin import router as digital_twin_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -50,7 +50,7 @@ app.include_router(ec2_discovery_router, prefix=API_PREFIX)
 app.include_router(aws_pricing_router, prefix=API_PREFIX)
 app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(users_router, prefix=API_PREFIX)
-
+app.include_router(digital_twin_router, prefix=API_PREFIX)
 
 # Frontend communication
 app.add_middleware(
