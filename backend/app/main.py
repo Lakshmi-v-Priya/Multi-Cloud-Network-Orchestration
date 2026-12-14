@@ -20,6 +20,7 @@ from app.api.aws_pricing import router as aws_pricing_router
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
 from app.api.digital_twin import router as digital_twin_router
+from app.api.cloud_accounts import router as cloud_accounts_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -51,6 +52,7 @@ app.include_router(aws_pricing_router, prefix=API_PREFIX)
 app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(users_router, prefix=API_PREFIX)
 app.include_router(digital_twin_router, prefix=API_PREFIX)
+app.include_router(cloud_accounts_router, prefix="/api/v1")
 
 # Frontend communication
 app.add_middleware(

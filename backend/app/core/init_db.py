@@ -9,6 +9,7 @@ from app.models import (
     GoogleIdentity,
     DigitalTwin,
     SimulationRun,
+    CloudAccount,
 )
 
 
