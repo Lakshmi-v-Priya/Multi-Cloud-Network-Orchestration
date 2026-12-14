@@ -11,6 +11,11 @@ export const getSavedIntents = async () => {
   return response.data;
 };
 
+export const deleteIntent = async (intentId) => {
+  const response = await api.delete(`/intents/${intentId}`);
+  return response.data;
+};
+
 export const understandIntent = async (description) => {
   const response = await api.post("/intents/understand", {
     description,
